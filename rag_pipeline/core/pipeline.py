@@ -96,25 +96,6 @@ class AdvanceRAGPipeline:
         self.sentences_per_chunks = sentences_per_chunks
         self.chunk_overlap = chunk_overlap
 
-        # print("target tokens: ", self.target_tokens)
-        # print("overlap tokens: ", self.overlap_tokens)
-        # print("approx chars per token: ", self.approx_chars_per_token)
-        # print("embedding model name: ", self.embed_model_name)
-        # print("embedding device: ", self.embed_device)
-        # print("batch size: ", self.batch_size)
-        # print("skip empty pages: ", self.skip_empty_pages)
-        # print("skip front matter: ", self.skip_front_matter)
-        # print("sentence per chunks: ", self.sentences_per_chunks)
-        # print("chunk overlap: ", self.chunk_overlap)
-        # print("logger: ", self.logger)
-        # print("n_process: ", self.n_process)
-        # print("batch_size: ", self.batch_size)
-        # print("skip empty pages: ", self.skip_empty_pages)
-        # print("skip front matter: ", self.skip_front_matter)
-        # print("sentence per chunks: ", self.sentences_per_chunks)
-        # print("chunk overlap: ", self.chunk_overlap)
-        # print("\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\")
-
         # Initialize embedding pipeline
         self.embedding_pipeline = IntegratedEmbeddingPipeline(
             chroma_path=self.chroma_path,
@@ -155,28 +136,6 @@ class AdvanceRAGPipeline:
                                        logger: Optional[logging.Logger] = None,
                                        skip_existing_in_chroma: bool = True,
                                        ):
-        """
-            Main pipeline to process PDFs: read → sentencize → chunk → embed → store.
-
-            Parameters
-            ----------
-            selected_files_path : List[Path]
-                List of PDF file paths to process
-            progress_callback : Optional[callable]
-                Callback function for progress updates: (percent, current, total)
-            generate_embeddings : bool
-                Whether to generate embeddings (default: True)
-            store_in_chromadb : bool
-                Whether to store in ChromaDB (default: True)
-            logger : Optional[logging.Logger]
-                Logger instance (uses self.logger if None)
-
-            Returns
-            -------
-            dict
-                Statistics about the pipeline run
-        """
-
         pipeline_start = time.time()
 
         logger = logger or self.logger
@@ -202,7 +161,7 @@ class AdvanceRAGPipeline:
             logger.info("=" * 70)
             logger.info("STEP 1: Unpacking directory and selecting PDFs")
             logger.info("=" * 70)
-            self.pdf_selections = unpackDirectory(selected_files_path = selected_files_path,
+            self.pdf_selections = unpackDirectory(selected_files_path=selected_files_path,
                                                   logger=self.logger)
 
             stats['total_files'] = len(self.pdf_selections)
@@ -285,35 +244,21 @@ class AdvanceRAGPipeline:
                     progress_callback=progress_callback
                 )
 
-            # self.chunks = chunk_pages_in_batches(
-            #     pages_and_text_list=self.pages_and_text_list,
-            #     batch_size=self.batch_size,
-            #     target_tokens=self.target_tokens,
-            #     overlap_tokens=self.overlap_tokens,
-            #     approx_chars_per_token=self.approx_chars_per_token,
-            #     n_process=self.n_process,
-            #     logger=self.logger,
-            #     drop_text=True,
-            #     drop_sentences=True,
-            #     log_every_percent=10,
-            #     progress_callback=progress_callback
-            # )
-            # stats['total_chunks'] = len(self.chunks)
-            # stats['time_breakdown']['stage4_chunking'] = time.time() - stage_start
-            # self.logger.info(f"✅ Created {stats['total_chunks']} chunks")
+            # # ==================== STEP 5: SAMPLE CHUNKS ====================
+            # for i, chunk in enumerate(self.chunks[:2], 1):
+            #     logger.info(f"\n--- Chunk {i} ---")
+            #     logger.info(f"ID: {chunk.get('chunk_id')}")
+            #     logger.info(f"Tokens: {chunk.get('chunk_token_count')}")
+            #     logger.info(f"Sentences: {chunk.get('sentence_count')}")
+            #     logger.info("Text:")
+            #     logger.info(chunk.get("chunk_text", ""))
+            #
+            #     print(f"\n--- Chunk {i} ---")
+            #     print(f"ID: {chunk.get('chunk_id')}")
+            #     print(f"Tokens: {chunk.get('chunk_token_count')}")
+            #     print(f"Sentences: {chunk.get('sentence_count')}")
+            #     print(f"Text:\n{chunk.get('chunk_text', '')}")
 
-
-            # ==================== STEP 5: SAMPLE CHUNKS ====================
-            if self.chunks and len(self.chunks) >= 2:
-                logger.info("=" * 70)
-                logger.info("Sample chunks (first 2):")
-                logger.info("=" * 70)
-                for i, chunk in enumerate(self.chunks[:2], 1):
-                    logger.info(f"\n--- Chunk {i} ---")
-                    logger.info(f"ID: {chunk.get('chunk_id')}")
-                    logger.info(f"Tokens: {chunk.get('chunk_token_count')}")
-                    logger.info(f"Sentences: {chunk.get('sentence_count')}")
-                    logger.info(f"Text preview: {chunk.get('chunk_text', '')[:200]}...")
 
             # ============================================================
             # STAGE 5: DEDUPLICATION (Optional)
@@ -344,16 +289,31 @@ class AdvanceRAGPipeline:
                 stats['time_breakdown']['stage5_deduplication'] = time.time() - stage_start
 
                 self.logger.info(
-                    f"✅ Deduplicated: {stats['total_chunks']} → {stats['unique_chunks']} "
+                    f"âœ… Deduplicated: {stats['total_chunks']} â†’ {stats['unique_chunks']} "
                     f"(removed {stats['duplicate_chunks']} duplicates)"
                 )
 
                 # Use deduplicated chunks for embedding
                 chunks_to_embed = self.deduplicated_chunks
             else:
-                self.logger.info("\n⏭️  STAGE 5: DEDUPLICATION SKIPPED")
+                self.logger.info("\n STAGE 5: DEDUPLICATION SKIPPED")
                 chunks_to_embed = self.chunks
                 stats['unique_chunks'] = stats['total_chunks']
+
+            # # ==================== STEP 5: SAMPLE CHUNKS ====================
+            # for i, chunk in enumerate(chunks_to_embed[:2], 1):
+            #     logger.info(f"\n--- Chunk {i} ---")
+            #     logger.info(f"ID: {chunk.get('chunk_id')}")
+            #     logger.info(f"Tokens: {chunk.get('chunk_token_count')}")
+            #     logger.info(f"Sentences: {chunk.get('sentence_count')}")
+            #     logger.info("Text:")
+            #     logger.info(chunk.get("chunk_text", ""))
+            #
+            #     print(f"\n--- Chunk {i} ---")
+            #     print(f"ID: {chunk.get('chunk_id')}")
+            #     print(f"Tokens: {chunk.get('chunk_token_count')}")
+            #     print(f"Sentences: {chunk.get('sentence_count')}")
+            #     print(f"Text:\n{chunk.get('chunk_text', '')}")
 
             # ============================================================
             # STAGE 6: EMBEDDING & STORAGE
@@ -377,6 +337,7 @@ class AdvanceRAGPipeline:
 
             else:
                 self.logger.info("No Chunks to Embed")
+
             # ============================================================
             # FINAL STATISTICS
             # ============================================================
@@ -386,17 +347,17 @@ class AdvanceRAGPipeline:
             self.logger.info("\n" + "=" * 70)
             self.logger.info("PIPELINE COMPLETED SUCCESSFULLY")
             self.logger.info("=" * 70)
-            self.logger.info(f"📄 Files processed:        {stats['total_files']}")
-            self.logger.info(f"📃 Pages extracted:        {stats['total_pages']}")
-            self.logger.info(f"📝 Sentences found:        {stats['total_sentences']}")
-            self.logger.info(f"🧩 Chunks created:         {stats['total_chunks']}")
+            self.logger.info(f" Files processed:        {stats['total_files']}")
+            self.logger.info(f" Pages extracted:        {stats['total_pages']}")
+            self.logger.info(f" Sentences found:        {stats['total_sentences']}")
+            self.logger.info(f" Chunks created:         {stats['total_chunks']}")
             if self.enable_deduplication:
-                self.logger.info(f"✨ Unique chunks:          {stats['unique_chunks']}")
-                self.logger.info(f"🔄 Duplicates removed:     {stats['duplicate_chunks']}")
-            self.logger.info(f"➕ Added to ChromaDB:      {stats['chunks_added_to_chroma']}")
-            self.logger.info(f"⏭️  Already in ChromaDB:    {stats['chunks_already_in_chroma']}")
-            self.logger.info(f"💾 Total in ChromaDB:      {stats['total_in_chroma']}")
-            self.logger.info(f"⏱️  Total time:            {stats['total_time']:.2f}s")
+                self.logger.info(f" Unique chunks:          {stats['unique_chunks']}")
+                self.logger.info(f" Duplicates removed:     {stats['duplicate_chunks']}")
+            self.logger.info(f" Added to ChromaDB:      {stats['chunks_added_to_chroma']}")
+            self.logger.info(f" Already in ChromaDB:    {stats['chunks_already_in_chroma']}")
+            self.logger.info(f" Total in ChromaDB:      {stats['total_in_chroma']}")
+            self.logger.info(f" Total time:            {stats['total_time']:.2f}s")
             self.logger.info("=" * 70)
 
         except Exception as e:
@@ -405,32 +366,3 @@ class AdvanceRAGPipeline:
             stats['error'] = str(e)
 
         return stats
-
-
-
-
-# ==================== EXAMPLE USAGE ====================
-if __name__ == "__main__":
-    # Example: Run the pipeline
-    from pathlib import Path
-
-    # Setup
-    pdf_dir = Path("data/pdfs")  # Change to your PDF directory
-    pdfs = list(pdf_dir.glob("*.pdf"))
-
-    # Create pipeline
-    pipeline = AdvanceRAGPipeline(
-        target_tokens=250,
-        overlap_tokens=50,
-        approx_chars_per_token=4,
-        batch_size=32,
-        n_process=4,  # Use 4 processes for multiprocessing
-    )
-
-    # Run pipeline
-    results = pipeline.run_text_to_embedding_pipeline(
-        selected_files_path=pdfs
-    )
-
-    print("\nFinal Results:")
-    print(results)

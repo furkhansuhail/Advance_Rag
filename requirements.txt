@@ -1,0 +1,7 @@
+streamlit
+blingfire
+tqdm
+chromadb
+sentence-transformers
+pymupdf
+# pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu130
