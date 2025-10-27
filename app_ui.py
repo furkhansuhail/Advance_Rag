@@ -793,3 +793,7 @@ if st.session_state.search_history:
         for i, search in enumerate(reversed(st.session_state.search_history[-10:]), 1):
             st.text(
                 f"{i}. [{search['timestamp']}] \"{search['query']}\" - {search['method']} - {search['results_count']} results")
+
+
+
+
