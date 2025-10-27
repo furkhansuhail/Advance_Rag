@@ -1,7 +1,18 @@
-streamlit
-blingfire
-tqdm
-chromadb
-sentence-transformers
-pymupdf
+# Core dependencies
+chromadb>=0.4.0
+sentence-transformers>=2.2.0
+pymupdf>=1.23.0
+blingfire>=0.1.8
+streamlit>=1.28.0
+numpy>=1.24.0
+tqdm>=4.65.0
+
+# Optional but recommended
+torch>=2.0.0
+psutil>=5.9.0
+
+# For development
+pytest>=7.4.0
+black>=23.7.0
+
 # pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu130
