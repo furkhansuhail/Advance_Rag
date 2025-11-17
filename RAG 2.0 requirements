@@ -1,0 +1,56 @@
+RAG 2.0 refers to the next generation of Retrieval-Augmented Generation systems that go
+beyond the simple "retrieve and generate" pipeline of traditional RAG.
+
+Key differences from traditional RAG:
+Traditional RAG (1.0):
+
+Linear pipeline: embed query → retrieve chunks → generate answer
+Single retrieval step
+Static chunking strategies
+No query understanding or refinement
+
+RAG 2.0 improvements:
+1. Agentic RAG
+
+Self-reflection and iterative retrieval
+The system can assess if it needs more information and make multiple retrieval calls
+Query decomposition for complex questions
+
+2. Advanced Retrieval Techniques
+
+Hybrid search (combining semantic + keyword/BM25)
+Multi-stage retrieval with re-ranking
+Query rewriting and expansion
+HyDE (Hypothetical Document Embeddings) - generating hypothetical answers to improve retrieval
+
+3. Better Chunking & Indexing
+
+Contextual chunk embeddings
+Hierarchical chunking
+Knowledge graph integration alongside vector search
+Multi-representation indexing
+
+4. Enhanced Context Usage
+
+Compressing/filtering retrieved context
+Re-ranking based on relevance
+Citation tracking and source attribution
+Context windowing strategies
+
+5. Multi-Modal RAG
+
+Retrieving and processing images, tables, and structured data
+Document understanding beyond just text
+
+RAG 1.0 (Your Original System)
+Query → Embed → Retrieve → Generate
+
+
+RAG 2.0 (Upgraded System)
+Query → Optimize → Retrieve → Re-rank → Optimize Context → Assess Quality
+   ↑                                                              |
+   └──────────────────────────────────────────────────────────────┘
+                    (Iterate if needed)
+
+
+

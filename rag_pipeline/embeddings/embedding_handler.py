@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 
 # Import our modules
-from rag_pipeline.embeddings.embeddings import EmbeddingGenerator
-from rag_pipeline.embeddings.deduplications import add_stable_ids_to_chunks, generate_content_hash
-from rag_pipeline.Chroma.chroma_store import ChromaVectorStore
+from embeddings.embeddings import EmbeddingGenerator
+from embeddings.deduplications import add_stable_ids_to_chunks, generate_content_hash
+from Chroma.chroma_store import ChromaVectorStore
 
 def add_hashes_to_chunks(
         chunks: List[Dict[str, Any]],
